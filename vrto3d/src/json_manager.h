@@ -35,6 +35,10 @@ struct StereoDisplayDriverConfiguration
     int32_t render_width;
     int32_t render_height;
 
+    bool display_real_display;
+    bool display_on_desktop;
+    bool display_debug_mode;
+
     float hmd_height;
     float hmd_x;
     float hmd_y;
@@ -109,10 +113,15 @@ private:
     
     // Create the example default JSON
     nlohmann::ordered_json default_config_ = {
+        {"window_x", 0},
+        {"window_y", 0},
         {"window_width", 1920},
         {"window_height", 1080},
         {"render_width", 1920},
         {"render_height", 1080},
+        {"display_on_desktop", false},
+        {"display_real_display", false},
+        {"display_debug_mode", true},
         {"hmd_height", 1.0},
         {"hmd_x", 0.0},
         {"hmd_y", 0.0},

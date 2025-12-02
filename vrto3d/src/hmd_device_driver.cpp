@@ -207,8 +207,6 @@ MockControllerDeviceDriver::MockControllerDeviceDriver()
 
     // Display settings
     StereoDisplayDriverConfiguration display_configuration{};
-    display_configuration.window_x = 0;
-    display_configuration.window_y = 0;
     json_manager.LoadParamsFromJson(display_configuration);
 
     // Profile settings
@@ -251,8 +249,8 @@ vr::EVRInitError MockControllerDeviceDriver::Activate( uint32_t unObjectId )
     vrp->SetFloatProperty( container, vr::Prop_SecondsFromVsyncToPhotons_Float, stereo_display_component_->GetConfig().display_latency);
     vrp->SetFloatProperty( container, vr::Prop_SecondsFromPhotonsToVblank_Float, 0.0);
     vrp->SetBoolProperty( container, vr::Prop_ReportsTimeSinceVSync_Bool, false);
-    vrp->SetBoolProperty( container, vr::Prop_IsOnDesktop_Bool, false);
-    vrp->SetBoolProperty( container, vr::Prop_DisplayDebugMode_Bool, true);
+    vrp->SetBoolProperty( container, vr::Prop_IsOnDesktop_Bool, stereo_display_component_->GetConfig().display_on_desktop);
+    vrp->SetBoolProperty( container, vr::Prop_DisplayDebugMode_Bool, stereo_display_component_->GetConfig().display_debug_mode);
     vrp->SetBoolProperty( container, vr::Prop_HasDriverDirectModeComponent_Bool, false);
     if (stereo_display_component_->GetConfig().dash_enable)
     {
@@ -882,6 +880,37 @@ void MockControllerDeviceDriver::FocusUpdateThread()
             }
         }
 
+        // TODO: If we decide that the window_x and window_y should only define initial window
+        //       location then we could move this read out of the loop and avoid having to
+        //       grab the mutex in GetConfig each iteration of the loop.  This also avoids
+        //       having to initialize copies of the vectors and such since.
+        //StereoDisplayDriverConfiguration config = stereo_display_component_->GetConfig();
+
+        // TODO: If window_x and window_y specify only initial position then we could just
+        //       do the move one time and avoid future calls to GetWindowRect as well since those
+        //       need to marshall to the main window thread.
+        /*if (vr_window != NULL) {
+            RECT vr_window_rect;
+            if (GetWindowRect(vr_window, &vr_window_rect)) {
+                if (!was_vr_window_pos_set ||
+                    (vr_window_rect.left != config.window_x) || 
+                    (vr_window_rect.top != config.window_y) ||
+                    ((vr_window_rect.right - vr_window_rect.left) != config.window_width) ||
+                    ((vr_window_rect.bottom - vr_window_rect.top) != config.window_height)) {
+
+                    // Prevent the window from being moved after this
+                    //LONG_PTR vr_window_style = GetWindowLongPtr(vr_window, GWL_STYLE);
+                    //vr_window_style &= ~WS_CAPTION;
+                    //SetWindowLongPtr(vr_window, GWL_STYLE, vr_window_style);
+
+                    SetWindowPos(vr_window, HWND_TOP, config.window_x, config.window_y, config.window_width, config.window_height, SWP_NOACTIVATE );
+                }
+                else {
+                    was_vr_window_pos_set = true;
+                }
+            }
+        }*/
+
         // Keep VR display always on top for 3D rendering
         if (is_on_top_ && IsProcessRunning(app_pid_)) {
             if (ww_window == NULL && !was_on_top) {
@@ -1134,7 +1163,8 @@ StereoDisplayComponent::StereoDisplayComponent( const StereoDisplayDriverConfigu
 //-----------------------------------------------------------------------------
 bool StereoDisplayComponent::IsDisplayOnDesktop()
 {
-    return false;
+    std::shared_lock<std::shared_mutex> lock(cfg_mutex_);
+    return config_.display_on_desktop;
 }
 
 //-----------------------------------------------------------------------------
@@ -1142,7 +1172,8 @@ bool StereoDisplayComponent::IsDisplayOnDesktop()
 //-----------------------------------------------------------------------------
 bool StereoDisplayComponent::IsDisplayRealDisplay()
 {
-    return false;
+    std::shared_lock<std::shared_mutex> lock(cfg_mutex_);
+    return config_.display_real_display;
 }
 
 //-----------------------------------------------------------------------------

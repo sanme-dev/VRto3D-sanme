@@ -196,11 +196,18 @@ void JsonManager::LoadParamsFromJson(StereoDisplayDriverConfiguration& config)
         nlohmann::json jsonConfig = readJsonFromFile(DEF_CFG);
 
         // Load values directly from the base level of the JSON
+        config.window_x = getValue<int>(jsonConfig, "window_x");
+        config.window_y = getValue<int>(jsonConfig, "window_y");
+
         config.window_width = getValue<int>(jsonConfig, "window_width");
         config.window_height = getValue<int>(jsonConfig, "window_height");
         config.render_width = getValue<int>(jsonConfig, "render_width");
         config.render_height = getValue<int>(jsonConfig, "render_height");
         
+        config.display_on_desktop = getValue<bool>(jsonConfig, "display_on_desktop");
+        config.display_real_display = getValue<bool>(jsonConfig, "display_real_display");
+        config.display_debug_mode = getValue<bool>(jsonConfig, "display_debug_mode");
+
         config.hmd_x = getValue<float>(jsonConfig, "hmd_x");
         config.hmd_y = getValue<float>(jsonConfig, "hmd_y");
         config.hmd_yaw = getValue<float>(jsonConfig, "hmd_yaw");

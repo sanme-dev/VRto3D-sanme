@@ -70,6 +70,7 @@ class MockControllerDeviceDriver : public vr::ITrackedDeviceServerDriver
 {
 public:
     MockControllerDeviceDriver();
+
     vr::EVRInitError Activate( uint32_t unObjectId ) override;
     void EnterStandby() override;
     void *GetComponent( const char *pchComponentNameAndVersion ) override;
